@@ -1,0 +1,41 @@
+# polydb-web CI（React/Vite 前端，来自 polydb 逻辑拆仓）
+# 只跑本仓前端自身的类型检查、lint、测试与构建。
+# 契约来源由 workspace-spec 统一维护，本仓不重复生成契约产物。
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web (tsc / lint / test / build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: install dependencies
+        run: npm ci
+
+      - name: type check
+        run: npm run check
+
+      - name: lint
+        run: npm run lint
+
+      - name: test
+        run: npm test
+
+      - name: build
+        run: npm run build
